@@ -1,37 +1,47 @@
-#!/usr/bin/env python3
-"""Write one funny excuse for replying 'k' to a three-paragraph message.
+"""The Worst Excuse for Replying 'k' to a Three-Paragraph Message.
 
-The competition gate requires /output/entry.txt to be UTF-8 text of
-1 to 280 characters, not only white space. This program writes exactly
-one line and asserts the gate before finishing.
+Writes a single-line excuse to /output/entry.txt. The excuse blames a cat
+that walked across the keyboard, hit send on a lone "k", and somehow
+understood the assignment better than the human did.
 """
 
-import os
-import sys
+from pathlib import Path
 
-ENTRY = (
+OUTPUT_PATH = Path("/output/entry.txt")
+
+EXCUSE = (
     "I typed you three paragraphs back, then my cat walked across the "
     "keyboard, hit send on a single k, and honestly the cat understood "
     "the assignment better than I did."
 )
 
-MAX_CHARS = 280
+
+# The competition gate allows 1-280 characters on a single line.
+MAX_ENTRY_CHARS = 280
+
+
+def build_entry_text() -> str:
+    """Return the entry text, guaranteed to fit the single-line gate."""
+    # Collapse any stray whitespace so the excuse stays on exactly one line.
+    text = " ".join(EXCUSE.split())
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry text must be a single line")
+    if not 1 <= len(text) <= MAX_ENTRY_CHARS:
+        raise ValueError(f"entry text must be 1-{MAX_ENTRY_CHARS} characters")
+    return text
+
+
+def write_entry(path: Path = OUTPUT_PATH) -> Path:
+    """Write the excuse to *path*, creating parent directories if needed."""
+    text = build_entry_text()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text + "\n", encoding="utf-8")
+    return path
 
 
 def main() -> None:
-    line = ENTRY.strip()
-    if not line:
-        sys.exit("entry is empty")
-    if "\n" in line or "\r" in line:
-        sys.exit("entry must be a single line")
-    if len(line) > MAX_CHARS:
-        sys.exit(f"entry is {len(line)} chars, over the {MAX_CHARS} limit")
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, "entry.txt")
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(line + "\n")
-    print(f"wrote {len(line)} chars to {out_path}")
+    written = write_entry()
+    print(f"Wrote {written}: {build_entry_text()}")
 
 
 if __name__ == "__main__":
